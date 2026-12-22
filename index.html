@@ -123,7 +123,7 @@ try{
   firebase.initializeApp(firebaseConfig);
   db=firebase.firestore();
   firebaseOK=true;
-  document.addEventListener('DOMContentLoaded',()=>{ let el=document.getElementById('txtFirebaseEstado'); if(el) el.textContent="✅ Firebase conectado - ahorros-diarios"; });
+  document.addEventListener('DOMContentLoaded',()=>{ let el=document.getElementById('txtFirebaseEstado'); if(el) el.textContent="ahorros diarios"; });
 }catch(e){ console.log("Firebase error",e); }
 
 async function guardarEnNube(){
