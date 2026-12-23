@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ahorro Diario</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#FFF8E1;padding:12px}
 header{background:#FFC107;color:#000;padding:14px;text-align:center;border-radius:12px;border:3px solid #000}
@@ -66,23 +67,46 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{background:#000;colo
 .calcChip{display:inline-block;background:#fff;color:#000;border:1px solid #000;border-radius:20px;padding:4px 8px;font-size:12px;font-weight:800;margin:2px;cursor:pointer}
 input:focus{outline:3px solid #FFC107;background:#FFFEF0}
 @media print{header .btn,.no-print,.btn-cambiar,.tabs-moneda,.topbar,.btn-nota,.btn-tachar,.btn-destachar{display:none!important}}
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;background:#FFC107;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#splash .logo{width:200px;animation:zoom 1.5s ease-in-out infinite; border-radius:20px}
+@keyframes zoom{0%{transform:scale(0.6)}50%{transform:scale(1.15)}100%{transform:scale(0.6)}}
 </style>
 <!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
+  <div id="splash">
+    <img class="logo" src="favicon.png" alt="Logo">
+    <h1 style="margin:10px 0 0;font-weight: 900;font-size:28px">AHORRO DIARIO</h1>
+    <p style="font-weight:800;">Cargando</p>
+  </div>
 
 <div id="modalRecordatorio" class="hidden"><div class="modalBox"><div style="font-size:48px">⏰ 11:55 PM</div><h2>¡OYE! AÚN NO HAS AHORRADO HOY</h2><p id="txtModalRecordatorio"></p><button class="btn btn-green" onclick="cerrarRecordatorioEIrHoy()">📍 Ir a HOY y ahorrar</button><button class="btn btn-black" onclick="cerrarRecordatorio()">Cerrar</button></div></div>
 
 <div id="loginScreen"><div class="loginBox"><h1>🔒 AHORRO DIARIO</h1><p style="font-weight:700"></p><form onsubmit="entrar(); return false;"><input id="loginDoc" placeholder="# Documento" inputmode="numeric" autocomplete="username" enterkeyhint="next" autofocus><input id="loginPass" type="password" placeholder="Clave" autocomplete="current-password" enterkeyhint="go"><button type="submit" class="btn btn-black">Entrar ⏎</button></form><button class="btn btn-yellow" onclick="pedirRecuperacion()">¿Olvidaste tu clave? Recuperar</button><div id="loginError"></div><div id="boxRecuperar" class="hidden" style="background:#FFF3CD;border:2px solid #000;border-radius:10px;padding:10px;margin-top:10px;text-align:left"><b>Recuperar clave</b><form onsubmit="enviarRecuperacion(); return false;"><input id="recDoc" placeholder="# Documento" inputmode="numeric"><input id="recNota" placeholder="Ej: Soy Juan"><button type="submit" class="btn btn-green">Enviar al Admin ⏎</button></form><div id="recMsg" style="font-size:12px;font-weight:800"></div></div><p style="font-size:12px;background:#E8FBEF;border:2px solid #28A745;border-radius:10px;padding:8px"><b>SI SE TE OLVIDA LA CLAE PIDELE AL ADMINISTRADOR PARA RECUPERARLA.</b><br><span id="txtFirebaseEstado"></span></p></div></div>
 
 <div id="app" class="hidden">
+  <div style="position:relative">
+<button onclick="abrirMenuAhorro()" style="padding:12px 18px;background:#000;color:#FFEB3B;border:3px solid #000;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer">☰ MENÚ</button>
+<div id="menuAhorro" style="display:none;position:absolute;left:0;top:50px;background:#fff;border:3px solid #000;border-radius:12px;padding:10px;width:230px;z-index:99">
+  <button class="btn btn-green" onclick="irHoy(); abrirMenuAhorro()">📍 Ir a HOY</button>
+  <button class="btn btn-black" onclick="window.print(); abrirMenuAhorro()">🖨️ Imprimir</button>
+  <button class="btn btn-yellow" onclick="probarRecordatorio(); abrirMenuAhorro()">🔔 Probar recordatorio</button>
+  <button class="btn btn-yellow" onclick="cambiarCasillaHoy(); abrirMenuAhorro()">🔄 Cambiar la de HOY</button>
+  <button class="btn btn-red" onclick="desmarcarTodas(); abrirMenuAhorro()">❌ Desmarcar TODAS</button>
+  <button class="btn btn-red" onclick="salir(); abrirMenuAhorro()" style="background:#C00">Salir</button>
+</div>
+</div>
+<script>
+function abrirMenuAhorro(){var m=document.getElementById('menuAhorro');m.style.display=(m.style.display==='none'?'block':'none')}
+setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none'},2500);
+</script>
 <header><h1>💰 AHORRO DIARIO<br><span id="tituloMeta">$6.000.000</span></h1><p>CASILLA POR CASILLA - PESOS + EUROS</p><div id="perfilHeader"></div><p id="txtUsuario" style="font-size:13px"></p></header>
-<div class="topbar"><span id="estadoSync">✅ Guardado local</span><button onclick="sincronizarAhora()" style="background:#1F4E78">☁️ Sincronizar ahora</button><button onclick="salir()" style="background:#C00">Salir</button></div>
+<div class="topbar"><span id="estadoSync">✅ Guardado local</span><button onclick="sincronizarAhora()" style="background:#1F4E78">☁️ Sincronizar ahora</button></div>
 <div id="bannerRecordatorio"></div>
 <div class="rachaBox"><div style="font-size:28px">🔥 RACHA</div><div id="txtRacha" style="font-size:22px;font-weight:900">0 días</div><div id="txtMejorRacha" style="font-size:13px;font-weight:700"></div><div id="txtRachaDetalle" style="font-size:12px"></div></div>
 
-<div class="card" style="border:3px solid #C00"><h2 style="margin:0">⏰ Recordatorio 11:55 PM</h2><label><input type="checkbox" id="checkRecordatorio" style="width:auto" checked onchange="guardarConfigRecordatorio()"> Activar 11:55 PM</label><div id="txtEstadoRecordatorio" style="font-size:13px;font-weight:800"></div><button class="btn btn-yellow" onclick="probarRecordatorio()">🔔 Probar recordatorio</button></div>
+<div class="card" style="border:3px solid #C00"><h2 style="margin:0">⏰ Recordatorio 11:55 PM</h2><label><input type="checkbox" id="checkRecordatorio" style="width:auto" checked onchange="guardarConfigRecordatorio()"> Activar 11:55 PM</label><div id="txtEstadoRecordatorio" style="font-size:13px;font-weight:800"></div><button class="btn btn-yellow" onclick="probarRecordatorio()">6🔔 Probar recordatorio</button></div>
 
 <div class="card" style="border:3px solid #1F4E78;background:#F0F7FF"><h2 style="margin:0">💱 Calculadora Pro</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label>1 € = $ COP</label><input id="tasaEUR" type="number" value="4500" oninput="guardarTasas(); calcularConversion();"></div><div><label>1 USD = $ COP</label><input id="tasaUSD" type="number" value="4100" oninput="guardarTasas(); calcularConversion();"></div><div><label>1 € = USD</label><input id="tasaEURUSD" type="number" value="1.09" step="0.01" oninput="guardarTasas(); calcularConversion();"></div></div><form onsubmit="calcularConversion(); return false;" style="margin-top:10px"><label>💰 Cantidad</label><input id="calcCantidad" type="number" placeholder="Ej: 500000" oninput="calcularConversion()"><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end"><div><label>De</label><select id="calcDe" onchange="calcularConversion()"><option value="COP">🇨🇴 COP</option><option value="EUR">🇪🇺 EUR</option><option value="USD">🇺🇸 USD</option></select></div><button type="button" class="btn btn-black" style="width:auto" onclick="intercambiarCalc()">⇄</button><div><label>A</label><select id="calcA" onchange="calcularConversion()"><option value="EUR">🇪🇺 EUR</option><option value="COP">🇨🇴 COP</option><option value="USD">🇺🇸 USD</option></select></div></div><button type="submit" class="btn btn-black">Calcular ⏎</button></form><div class="calcResult"><span>Resultado</span><b id="calcResultadoValor">-</b><small id="calcResultadoDetalle"></small></div><div id="calcMiMeta" style="background:#FFF3CD;border:2px solid #000;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;font-weight:700"></div><div id="calcTabla" style="font-size:13px;margin-top:8px"></div></div>
 
